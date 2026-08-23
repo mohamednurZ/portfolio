@@ -31,6 +31,18 @@ export const timeline: TimelineEntry[] = [
     detail: "Recognized five times by the University of Alberta Pre-Statistics Students' Association.",
   },
   {
+    period: "July 2025",
+    title: "PCB Basic Design Course",
+    place: "Altium Education",
+    detail: "Certificate of completion.",
+  },
+  {
+    period: "Feb 2025",
+    title: "WHMIS",
+    place: "University of Alberta",
+    detail: "Workplace Hazardous Materials Information System certification.",
+  },
+  {
     period: "Jan 2023 – Sep 2024",
     title: "Member and Board (Nominee)",
     place: "CIIRSA, Fort McMurray",
