@@ -1,7 +1,12 @@
 import { Container } from "../components/ui/Container";
 import { SectionHeading } from "../components/ui/SectionHeading";
 import { CircuitBackground } from "../components/CircuitBackground";
-import { timeline } from "../data/experience";
+import { timeline, recognition, type RecognitionEntry } from "../data/experience";
+
+const RECOGNITION_CATEGORIES: RecognitionEntry["category"][] = [
+  "Scholarships & Awards",
+  "Certifications",
+];
 
 export function Experience() {
   return (
@@ -33,6 +38,33 @@ export function Experience() {
             </li>
           ))}
         </ol>
+
+        <div className="mt-16 border-t border-border pt-10">
+          <h3 className="text-mono text-xs uppercase tracking-wider text-text-dim">
+            Scholarships, Awards &amp; Certifications
+          </h3>
+
+          <div className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+            {RECOGNITION_CATEGORIES.map((category) => (
+              <div key={category}>
+                <p className="text-sm font-semibold text-text">{category}</p>
+                <ul className="mt-3 space-y-3">
+                  {recognition
+                    .filter((entry) => entry.category === category)
+                    .map((entry) => (
+                      <li key={`${entry.title}-${entry.period}`} className="text-sm">
+                        <span className="text-text">{entry.title}</span>
+                        <span className="text-text-dim"> • {entry.place}</span>
+                        <span className="block text-mono text-xs uppercase tracking-wider text-accent">
+                          {entry.period}
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
       </Container>
     </section>
   );

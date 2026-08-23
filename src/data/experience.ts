@@ -5,42 +5,13 @@ export interface TimelineEntry {
   detail?: string;
 }
 
-// Most recent first. Add work terms, clubs, or coursework as new entries.
+// Real experience and education only, most recent first.
+// Add work terms, clubs, or coursework as new entries.
 export const timeline: TimelineEntry[] = [
   {
     period: "Sep 2025 – Present",
     title: "Radio Frequency Team Member",
     place: "AlbertaSat",
-  },
-  {
-    period: "2025 – 2026",
-    title: "ATCO Centennial Award",
-    place: "ATCO",
-    detail: "Merit-based scholarship.",
-  },
-  {
-    period: "2024 – 2025",
-    title: "Jason Lang Scholarship",
-    place: "University of Alberta",
-    detail: "Merit-based scholarship.",
-  },
-  {
-    period: "2024 – 2025",
-    title: "Speaker of the Week (5x)",
-    place: "UAPSSA",
-    detail: "Recognized five times by the University of Alberta Pre-Statistics Students' Association.",
-  },
-  {
-    period: "July 2025",
-    title: "PCB Basic Design Course",
-    place: "Altium Education",
-    detail: "Certificate of completion.",
-  },
-  {
-    period: "Feb 2025",
-    title: "WHMIS",
-    place: "University of Alberta",
-    detail: "Workplace Hazardous Materials Information System certification.",
   },
   {
     period: "Jan 2023 – Sep 2024",
@@ -55,5 +26,47 @@ export const timeline: TimelineEntry[] = [
     place: "University of Alberta",
     detail:
       "4 of 8 academic terms complete. Available for an 8-month co-op work term starting January 2027.",
+  },
+];
+
+export interface RecognitionEntry {
+  period: string;
+  title: string;
+  place: string;
+  category: "Scholarships & Awards" | "Certifications";
+}
+
+// Scholarships, awards, and certifications — kept separate from the timeline
+// above since these are credentials/recognition, not roles held over time.
+export const recognition: RecognitionEntry[] = [
+  {
+    period: "2025 – 2026",
+    title: "ATCO Centennial Award",
+    place: "ATCO",
+    category: "Scholarships & Awards",
+  },
+  {
+    period: "2024 – 2025",
+    title: "Jason Lang Scholarship",
+    place: "University of Alberta",
+    category: "Scholarships & Awards",
+  },
+  {
+    period: "2024 – 2025",
+    title: "Speaker of the Week (5x)",
+    place: "UAPSSA",
+    category: "Scholarships & Awards",
+  },
+  {
+    period: "July 2025",
+    title: "PCB Basic Design Course",
+    place: "Altium Education",
+    category: "Certifications",
+  },
+  {
+    period: "Feb 2025",
+    title: "WHMIS",
+    place: "University of Alberta",
+    category: "Certifications",
   },
 ];
