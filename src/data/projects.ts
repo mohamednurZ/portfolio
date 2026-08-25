@@ -179,7 +179,7 @@ assign regfile_rs2_addr = use_branch_regs ? b_rs2 : (mem_write ? rd : rs2);`,
 
   {
     slug: "maverick-fc",
-    name: "Flight Controller from Scratch",
+    name: "Drone Flight Controller (Maverick)",
     tagline: "Altium Designer · STM32F4 · IMU / Baro / Mag sensor stack",
     status: "featured",
     oneLiner:
