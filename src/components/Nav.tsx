@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Menu, X, FileText } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Container } from "./ui/Container";
 import { GithubIcon } from "./icons";
 import { site } from "../data/site";
@@ -56,15 +56,6 @@ export function Nav() {
           >
             <GithubIcon size={18} />
           </a>
-          <a
-            href={site.resumeUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-md border border-border-strong px-3 py-1.5 text-sm text-text hover:border-accent/60 hover:text-accent"
-          >
-            <FileText size={15} />
-            Resume
-          </a>
         </div>
 
         <button
@@ -101,17 +92,9 @@ export function Nav() {
                 href={site.github}
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 rounded-md border border-border-strong px-3 py-2 text-center text-sm text-text"
-              >
-                GitHub
-              </a>
-              <a
-                href={site.resumeUrl}
-                target="_blank"
-                rel="noreferrer"
                 className="flex-1 rounded-md bg-accent px-3 py-2 text-center text-sm font-medium text-bg"
               >
-                Resume
+                GitHub
               </a>
             </div>
           </Container>

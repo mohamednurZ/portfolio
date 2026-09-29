@@ -1,4 +1,4 @@
-import { Mail, FileText } from "lucide-react";
+import { Mail } from "lucide-react";
 import { Container } from "../components/ui/Container";
 import { SectionHeading } from "../components/ui/SectionHeading";
 import { Button } from "../components/ui/Button";
@@ -41,15 +41,6 @@ export function Contact() {
               icon={<GithubIcon size={16} />}
             >
               GitHub
-            </Button>
-            <Button
-              href={site.resumeUrl}
-              target="_blank"
-              rel="noreferrer"
-              variant="ghost"
-              icon={<FileText size={16} />}
-            >
-              Resume
             </Button>
           </div>
         </div>

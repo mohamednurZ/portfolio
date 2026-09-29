@@ -1,4 +1,4 @@
-import { ArrowRight, FileText, Mail } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import { Container } from "../components/ui/Container";
 import { Button } from "../components/ui/Button";
 import { CircuitBackground } from "../components/CircuitBackground";
@@ -43,9 +43,6 @@ export function Hero() {
           </Button>
           <Button href={site.github} target="_blank" rel="noreferrer" variant="secondary" icon={<GithubIcon size={16} />}>
             GitHub
-          </Button>
-          <Button href={site.resumeUrl} target="_blank" rel="noreferrer" variant="secondary" icon={<FileText size={16} />}>
-            Resume
           </Button>
           <Button href="#contact" variant="ghost" icon={<Mail size={16} />}>
             Contact

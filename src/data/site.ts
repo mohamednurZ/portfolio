@@ -2,11 +2,6 @@
 // Core site identity. Edit these values to personalize the site.
 // ---------------------------------------------------------------------------
 
-// Vite's configured base path (see vite.config.ts) — needed to correctly
-// reference files in /public (like resume.pdf) when deployed to a GitHub
-// Pages project subpath such as /portfolio/.
-export const BASE_URL = import.meta.env.BASE_URL;
-
 export const site = {
   name: "Mohamednur Zeinu",
   firstName: "Mohamednur",
@@ -21,9 +16,6 @@ export const site = {
   github: "https://github.com/mohamednurZ",
   githubUsername: "mohamednurZ",
   linkedin: "https://www.linkedin.com/in/mohamednur-zeinu",
-
-  // Drop your real PDF at /public/resume.pdf — see README for instructions.
-  resumeUrl: `${BASE_URL}resume.pdf`,
 
   // Hero intro — grounded in the two shipped projects (custom CPU + custom PCB).
   intro:
