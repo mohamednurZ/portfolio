@@ -23,6 +23,7 @@
 import t16ElaboratedSchematic from "../assets/projects/t16-elaborated-schematic-v2.png";
 import maverickSchematic1 from "../assets/projects/maverick-schematic-1.png";
 import maverickSchematic2 from "../assets/projects/maverick-schematic-2.png";
+import maverickSchematic3 from "../assets/projects/maverick-schematic-3.png";
 import maverickPcb2d from "../assets/projects/maverick-pcb-2d.png";
 import maverickPcb3d from "../assets/projects/maverick-pcb-3d.png";
 
@@ -272,6 +273,11 @@ assign regfile_rs2_addr = use_branch_regs ? b_rs2 : (mem_write ? rd : rs2);`,
         src: maverickSchematic2,
         alt: "Maverick flight-controller schematic sheet 2: magnetometer, SBUS inverter, NAND flash, barometer, connectors, and boot/reset switches.",
         caption: "Schematic sheet 2/3: magnetometer, barometer, flash storage, SBUS input, and connectors.",
+      },
+      {
+        src: maverickSchematic3,
+        alt: "Maverick flight-controller schematic sheet 3: PCA9685 PWM driver with output headers, power selection jumper, Micro-B USB connector with ESD protection, and CH340N USB-to-serial bridge.",
+        caption: "Schematic sheet 3/3: PWM driver and motor/servo output headers, plus USB connector, ESD protection, and USB-to-serial bridge.",
       },
     ],
   },
