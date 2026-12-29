@@ -1,28 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  /* ---- Palette: dark charcoal / lab-notebook, electric cyan + signal green ---- */
-  --color-bg: #0a0d12;
-  --color-bg-raised: #10141b;
-  --color-bg-panel: #131820;
-  --color-border: #1f2733;
-  --color-border-strong: #2c3644;
-  --color-text: #e7ecf2;
-  --color-text-muted: #9aa7b6;
-  --color-text-dim: #667082;
-  --color-accent: #35d1e8;
-  --color-accent-soft: #35d1e833;
-  --color-accent-strong: #6ee3f5;
-  --color-signal: #4ade80;
-  --color-signal-soft: #4ade8026;
+  /* Near-black with one warm "copper trace" accent */
+  --color-bg: #0b0b0d;
+  --color-bg-raised: #121215;
+  --color-bg-panel: #17171b;
+  --color-border: #232328;
+  --color-border-strong: #34343b;
+  --color-text: #f1efea;
+  --color-text-muted: #a9a8a3;
+  --color-text-dim: #6f6e6a;
+  --color-accent: #f2a65a;
+  --color-accent-soft: #f2a65a33;
+  --color-accent-strong: #ffc27d;
+  --color-signal: #7ddc9a;
+  --color-signal-soft: #7ddc9a26;
   --color-warn: #f5a524;
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  --animate-scan: scan 3.5s linear infinite;
+  --animate-wave: wave 14s linear infinite;
   --animate-blink: blink 1.6s ease-in-out infinite;
-  --animate-dash: dash 22s linear infinite;
+}
+
+@keyframes wave {
+  to { transform: translateX(-50%); }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes scan {
@@ -72,6 +83,9 @@
 }
 
 @layer utilities {
+  .reveal { opacity: 0; }
+  .reveal.in { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+
   /* Faint engineering-grid backdrop */
   .bg-grid {
     background-image:

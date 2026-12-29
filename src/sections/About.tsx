@@ -1,32 +1,36 @@
 import { Container } from "../components/ui/Container";
-import { CircuitBackground } from "../components/CircuitBackground";
-import { site } from "../data/site";
+import { useReveal } from "../lib/useReveal";
+import { skillCategories } from "../data/skills";
+
+const names = (title: string) =>
+  skillCategories
+    .find((c) => c.title === title)
+    ?.skills.map((s) => s.name)
+    .join(" • ") ?? "";
+
+const FACTS = [
+  { label: "Into", value: "CPU architecture, PCB design, embedded firmware, sensors and signal acquisition" },
+  { label: "Hardware", value: names("Hardware & Lab") },
+  { label: "Code", value: names("Embedded / Programming") },
+  { label: "Tools", value: names("Engineering Tools") },
+];
 
 export function About() {
+  const ref = useReveal<HTMLDivElement>();
   return (
-    <section
-      id="about"
-      className="relative scroll-mt-16 overflow-hidden border-b border-border py-20 sm:py-24"
-    >
-      <CircuitBackground variant="a" />
-      <Container className="relative">
-        <h2 className="mb-10 text-2xl font-semibold text-text sm:mb-12 sm:text-3xl">Who I am</h2>
-
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr]">
-          <p className="text-lg leading-relaxed text-text-muted">
-            I'm {site.firstName}, an {site.role.toLowerCase()} at the {site.university}. I like
-            engineering problems where a decision made on paper (an instruction-set choice, a
-            component pick) has a direct, testable consequence in real hardware: a signal on an
-            oscilloscope, a passing testbench, a byte arriving over UART.
+    <section id="about" className="scroll-mt-14 border-b border-border py-20 sm:py-28">
+      <Container>
+        <h2 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">About</h2>
+        <div ref={ref} className="reveal mt-12 grid gap-12 md:grid-cols-12">
+          <p className="text-xl leading-relaxed text-text md:col-span-5">
+            I like the moment a design leaves the screen and does something real: a signal on a
+            scope, a byte on a UART line, a board that powers up.
           </p>
-
-          <dl className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            {site.aboutHighlights.map((item) => (
-              <div key={item.label} className="rounded-lg border border-border bg-bg-raised p-4">
-                <dt className="text-mono text-xs uppercase tracking-wider text-accent">
-                  {item.label}
-                </dt>
-                <dd className="mt-2 text-sm leading-relaxed text-text-muted">{item.detail}</dd>
+          <dl className="md:col-span-7">
+            {FACTS.map((f) => (
+              <div key={f.label} className="grid gap-1 border-t border-border py-5 sm:grid-cols-[7rem_1fr] sm:gap-6">
+                <dt className="text-mono text-xs uppercase tracking-wider text-text-dim sm:pt-0.5">{f.label}</dt>
+                <dd className="text-sm leading-relaxed text-text-muted">{f.value}</dd>
               </div>
             ))}
           </dl>

@@ -2,10 +2,8 @@ import { Nav } from "./components/Nav";
 import { Footer } from "./components/Footer";
 import { Hero } from "./sections/Hero";
 import { Projects } from "./sections/Projects";
-import { Skills } from "./sections/Skills";
-import { Interests } from "./sections/Interests";
+import { About } from "./sections/About";
 import { Experience } from "./sections/Experience";
-import { GitHubSection } from "./sections/GitHubSection";
 import { Contact } from "./sections/Contact";
 
 function App() {
@@ -21,10 +19,8 @@ function App() {
       <main id="main">
         <Hero />
         <Projects />
-        <Skills />
-        <Interests />
         <Experience />
-        <GitHubSection />
+        <About />
         <Contact />
       </main>
       <Footer />
