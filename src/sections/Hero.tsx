@@ -1,15 +1,12 @@
-import { lazy, Suspense } from "react";
 import { ArrowDown } from "lucide-react";
 import { Container } from "../components/ui/Container";
 import { GithubIcon, LinkedinIcon } from "../components/icons";
 import { site } from "../data/site";
 
-const BoardScene = lazy(() => import("../components/BoardScene").then((m) => ({ default: m.BoardScene })));
-
 export function Hero() {
   return (
     <section id="top" className="relative overflow-hidden border-b border-border">
-      <Container className="relative grid items-center gap-10 pb-16 pt-16 sm:pt-24 lg:grid-cols-[1.05fr_1fr] lg:pb-24">
+      <Container className="relative pb-20 pt-16 sm:pb-28 sm:pt-28">
         <div>
         <p className="text-mono text-xs uppercase tracking-[0.2em] text-accent">
           Electrical Engineering • Hardware • Embedded
@@ -71,12 +68,6 @@ export function Hero() {
             <dd className="mt-1 text-text">{site.gradYear}</dd>
           </div>
         </dl>
-        </div>
-        <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-border bg-bg-raised/60 lg:aspect-[4/5]">
-          <div className="pointer-events-none absolute inset-0 bg-grid-fine opacity-40" aria-hidden="true" />
-          <Suspense fallback={null}>
-            <BoardScene />
-          </Suspense>
         </div>
       </Container>
     </section>

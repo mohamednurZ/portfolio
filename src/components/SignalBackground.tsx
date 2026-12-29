@@ -79,16 +79,14 @@ export function SignalBackground() {
       canvas!.height = H * dpr;
       canvas!.style.width = W + "px";
       canvas!.style.height = H + "px";
-      const count = Math.max(14, Math.round((W * H) / 60000));
+      const count = 3; // keep the moving signals minimal
       traces = Array.from({ length: count }, () => buildTrace(W, H));
-      pulses = traces.flatMap((t) =>
-        Array.from({ length: 1 + Math.floor(Math.random() * 2) }, () => ({
-          t,
-          d: rand(0, t.total),
-          speed: rand(90, 220),
-          tail: rand(50, 110),
-        }))
-      );
+      pulses = traces.map((t) => ({
+        t,
+        d: rand(0, t.total),
+        speed: rand(90, 170),
+        tail: rand(60, 110),
+      }));
       chips = Array.from({ length: Math.max(3, Math.round(W / 420)) }, () => ({
         x: Math.round(rand(60, W - 160) / GRID) * GRID,
         y: Math.round(rand(60, H - 160) / GRID) * GRID,
@@ -188,9 +186,9 @@ export function SignalBackground() {
         p.d += p.speed * dt;
         if (p.d - p.tail > p.t.total) {
           const end = p.t.pts[p.t.pts.length - 1];
-          burst(end.x, end.y, 7);
-          p.d = -rand(0, 300);
-          p.speed = rand(90, 220);
+          burst(end.x, end.y, 6);
+          p.d = -rand(200, 900);
+          p.speed = rand(90, 170);
         }
         const steps = 14;
         for (let i = 0; i < steps; i++) {
