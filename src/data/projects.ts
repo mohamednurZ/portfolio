@@ -24,6 +24,10 @@ import t16ElaboratedSchematic from "../assets/projects/t16-elaborated-schematic-
 import maverickSchematic1 from "../assets/projects/maverick-schematic-1.png";
 import maverickSchematic2 from "../assets/projects/maverick-schematic-2.png";
 import maverickSchematic3 from "../assets/projects/maverick-schematic-3.png";
+import connect4FinalBoard from "../assets/projects/connect4-final-board.jpg";
+import connect4Breadboard from "../assets/projects/connect4-breadboard.jpg";
+import connect4Ws2812Timing from "../assets/projects/connect4-ws2812-timing.png";
+import connect4LcdSpi from "../assets/projects/connect4-lcd-spi-capture.png";
 import maverickPcb2d from "../assets/projects/maverick-pcb-2d.png";
 import maverickPcb3d from "../assets/projects/maverick-pcb-3d.png";
 
@@ -280,6 +284,133 @@ assign regfile_rs2_addr = use_branch_regs ? b_rs2 : (mem_write ? rd : rs2);`,
         caption: "Schematic sheet 3/3: PWM driver and motor/servo output headers, plus USB connector, ESD protection, and USB-to-serial bridge.",
       },
     ],
+  },
+
+  {
+    slug: "connect4-atmega328p",
+    name: "Connect Four on an ATmega328P",
+    tagline: "ATmega328P · WS2812 LED board · Logic-analyzer verified",
+    status: "featured",
+    oneLiner:
+      "A two-player Connect Four game on a bare ATmega328P: a 48-pixel WS2812 LED board, Nokia 5110 LCD, joystick, buzzer, and a 60-second turn clock, with timing and current measured on the bench.",
+    role: "Four-person team project for ECE 312 (University of Alberta): hardware design, firmware, and bench verification",
+
+    problem:
+      "Build a complete, responsive two-player game on an 8-bit microcontroller where the turn timer, the LCD's SPI link, and the LED data signal all depend on one exact clock, while a 700 mA breadboard supply could not power 48 LEDs at full brightness (2.88 A worst case) and the 3.3 V LCD could not be driven directly by a 5 V microcontroller.",
+
+    approach:
+      "Chose a 14.7456 MHz crystal over the internal RC oscillator so the 1 ms tick, SPI clock, and WS2812 pulse widths are all derived from one stable source. That frequency exceeds the ATmega328P's 13.3 MHz limit at 3.3 V, so the system runs at 5 V with a 4-channel level shifter for the 3.3 V LCD. LED brightness is capped at 32/255 in firmware to stay inside the supply budget. Hardware was brought up one block at a time (LCD, joystick ADC, single LED stick, then everything together) so each fault traced to the last part added.",
+
+    implementation:
+      "Six daisy-chained 8-LED sticks form a 6-column by 7-row board (the top LED of each stick is the blinking cursor). Timer0 in CTC mode provides a 1 ms tick for the 60 s turn clock, cursor blink, and joystick repeat timing; Timer2 drives the buzzer so Timer0 stays dedicated to timekeeping. The firmware is a three-state machine (title, playing, result) with win detection across rows, columns, and both diagonals plus draw detection. LEDs are refreshed only when the board changes, because a full 48-pixel frame blocks interrupts for about 1.44 ms.",
+
+    engineering: [
+      "Crystal load capacitors: 18 pF load with an estimated 5 pF of stray capacitance gives an ideal 26 pF per capacitor; with 22 pF on hand, the load is 2 pF under spec, a shift of only a few parts per million.",
+      "ADC joystick design: 10-bit ADC at a 128 prescaler (115.2 kHz, inside the 50 to 200 kHz accuracy window), and a 150-count dead zone that is 75 times larger than the ATmega328P's ±2 LSB absolute accuracy, so noise can never move the cursor.",
+      "Hold-to-repeat cursor: one step immediately, a second after 400 ms, then every 200 ms, so a tap moves exactly one column and the full board is crossed in about one second.",
+      "Non-blocking buzzer: each sound is a note table in program memory advanced by buzzer_update() once per loop, so melodies never stall the game.",
+      "Overflow-safe timing: all timers store a start time and compare against a 32-bit millis() read inside an atomic block, so unsigned subtraction stays correct across the 49.7-day counter wrap.",
+      "Imported-driver fixes: remapped the GLCD pins to the ATmega328P's hardware SPI, moved the WS2812 data pin to PD5, removed a stray sei() from the LED library so interrupts return in the caller's state, and swapped the joystick ADC channels to match the schematic.",
+    ],
+
+    results: [
+      "WS2812 bit timing captured on a Digilent Analog Discovery 2: 0 bits high for 0.30 to 0.35 µs and 1 bits for 0.85 to 0.89 µs, with a 1.29 µs bit period, all inside the datasheet limits (0.25 to 0.55 µs, 0.65 to 0.95 µs, 1.25 ± 0.6 µs). Decoded colour bytes (G 0x10, R 0x20, B 0x00) matched the firmware's yellow.",
+      "LCD SPI link decoded in WaveForms: the measured SPI clock was about 3.6 MHz against an expected 3.69 MHz (14.7456 MHz ÷ 4), under the PCD8544's 4 MHz limit. Power-up commands 21 12 D0 20 0C and the pixel bytes for \"CONNECT 4\" matched the firmware's font table.",
+      "Measured LED current stayed at 0.05 A (title screen), 0.10 A (about 20 pieces), and 0.17 A (full board), against a 2.88 A theoretical full-white load. Total system draw was 0.15 to 0.3 A at 5 V, inside the module's 700 mA limit.",
+      "Buzzer output measured 1,046.502 Hz against a 1,046.502 Hz (C6) target on the oscilloscope.",
+      "Joystick rested at ADC X = 505, Y = 529 against the expected 512, inside the dead zone. All integrated tests passed (four in a row in every direction, full column, turn timeout, draw), meeting all six project requirements.",
+    ],
+
+    learned: [
+      "Clock choice is a system-level decision: the crystal, the 5 V supply, the level shifter, and the LED timing all followed from one frequency requirement.",
+      "Building and testing one block at a time found the pin mismatches in imported libraries and the 5 V to 3.3 V interface problem before any game logic existed.",
+      "Instrument measurements can disagree with tool output: the WaveForms SPI decoder mislabelled a few bytes, and reading the data line by hand at the clock edges confirmed the LCD received the correct values.",
+    ],
+
+    limitations: [
+      "Brightness is capped at 12.5% because of the small supply margin, so the LEDs can look dim in a bright room.",
+      "A game cannot be abandoned except by finishing it or cycling power, and the breadboard build is fragile.",
+    ],
+
+    hardware: [
+      "ATmega328P at 14.7456 MHz (external crystal)",
+      "6 × Adafruit 8-LED WS2812 NeoPixel sticks (48 pixels)",
+      "Nokia 5110 (PCD8544) LCD with a 4-channel 5 V to 3.3 V level shifter",
+      "Analog joystick, push buttons, passive buzzer",
+      "9 V battery with a 5 V / 3.3 V breadboard power module",
+      "Microchip SNAP programmer; Digilent Analog Discovery 2",
+    ],
+    software: [
+      "C (AVR-libc) on MPLAB X",
+      "KiCad (schematic)",
+      "WaveForms (logic analyzer and scope)",
+      "GLCD and light_ws2812 libraries (modified)",
+    ],
+    concepts: [
+      "Crystal clock design and load capacitance",
+      "Timer CTC mode and interrupt-driven timekeeping",
+      "SPI timing and logic-level translation",
+      "WS2812 single-wire timing",
+      "ADC configuration and dead-zone design",
+      "Power budgeting and current measurement",
+      "Finite state machines",
+      "Incremental hardware bring-up and testing",
+    ],
+
+    specs: [
+      { label: "MCU", value: "ATmega328P @ 14.7456 MHz, 5 V" },
+      { label: "Board", value: "6 columns × 7 rows (42 cells), 48 WS2812 pixels" },
+      { label: "Turn clock", value: "60 s per turn, 1 ms tick (OCR0A = 229, /64)" },
+      { label: "LCD SPI clock", value: "≈3.6 MHz measured (limit 4 MHz)" },
+      { label: "WS2812 bit timing", value: "0.30 to 0.35 µs (0), 0.85 to 0.89 µs (1)" },
+      { label: "LED current", value: "0.05 A idle, 0.17 A full board (measured)" },
+      { label: "LED brightness cap", value: "32 / 255" },
+      { label: "Joystick dead zone", value: "±150 counts around 512" },
+    ],
+
+    images: [
+      {
+        src: connect4FinalBoard,
+        alt: "Connect Four breadboard at the end of a drawn game: all 42 LED cells filled on six LED sticks, with the Nokia 5110 LCD showing GAME OVER and DRAW.",
+        caption: "Final build at the end of a drawn game: all 42 cells lit, LCD showing the result and the 20 s countdown.",
+      },
+      {
+        src: connect4Breadboard,
+        alt: "Overhead view of the breadboard with six LED sticks, Nokia 5110 LCD, analog joystick, level shifter, buzzer, and ATmega328P.",
+        caption: "Breadboard assembly: ATmega328P, level shifter, LCD, joystick, buzzer, and six chained LED sticks.",
+      },
+      {
+        src: connect4Ws2812Timing,
+        alt: "Logic analyzer capture of the WS2812 data line showing pulse widths of about 0.3 microseconds for zero bits and 0.87 microseconds for one bits, decoded as a yellow LED.",
+        caption: "WS2812 data line on the Analog Discovery 2: decoded LED 1 = G 0x10, R 0x20, B 0x00 (yellow), with bit timing inside datasheet limits.",
+      },
+      {
+        src: connect4LcdSpi,
+        alt: "Logic analyzer capture of the LCD power-up sequence: reset released, then SPI command bytes 21 12 D0 20 0C.",
+        caption: "LCD power-up on SPI: reset released at t = 0, then commands 21 12 D0 20 0C at about 3.6 MHz.",
+      },
+    ],
+
+    codeSnippet: {
+      lang: "c",
+      caption:
+        "timer.c: the 1 ms tick prescaler and compare value are computed from F_CPU at compile time, and millis() is read atomically so the 8-bit CPU never sees a half-updated 32-bit counter.",
+      code: `/* Pick prescaler 64 if the 1 ms compare value fits in 8 bits, otherwise 256. */
+#if ((F_CPU / 64UL / 1000UL) - 1) <= 255
+  #define T0_PRESCALE_BITS ((1 << CS01) | (1 << CS00))   /* /64  */
+  #define T0_OCR           ((F_CPU / 64UL / 1000UL) - 1)
+#else
+  #define T0_PRESCALE_BITS (1 << CS02)                   /* /256 */
+  #define T0_OCR           ((F_CPU / 256UL / 1000UL) - 1)
+#endif
+
+uint32_t millis(void)
+{
+    uint32_t t;
+    ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { t = ms_count; }
+    return t;
+}`,
+    },
   },
 
   {
