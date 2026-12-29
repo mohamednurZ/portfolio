@@ -15,7 +15,9 @@ export function Hero() {
           Electrical Engineering • Hardware • Embedded
         </p>
         <h1 className="mt-6 max-w-4xl text-5xl font-semibold leading-[1.05] tracking-tight text-text sm:text-7xl">
-          {site.name}
+          {site.name.slice(0, -2)}
+          <span className="text-accent">Z.</span>
+          <span className="animate-blink ml-1 inline-block h-[0.8em] w-[0.08em] translate-y-[0.08em] bg-accent align-baseline" aria-hidden="true" />
         </h1>
         <p className="mt-7 max-w-2xl text-lg leading-relaxed text-text-muted sm:text-xl">
           I design hardware and write the firmware that runs on it: a 16-bit CPU on an FPGA, a

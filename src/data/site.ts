@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 
 export const site = {
-  name: "Mohamednur Zeinu",
+  name: "Mohamednur Z.",
   firstName: "Mohamednur",
   role: "Electrical Engineering Student",
   focusAreas: ["Hardware", "Embedded Systems", "Electronics"],

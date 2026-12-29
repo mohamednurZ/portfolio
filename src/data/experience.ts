@@ -9,6 +9,11 @@ export interface TimelineEntry {
 // Add work terms, clubs, or coursework as new entries.
 export const timeline: TimelineEntry[] = [
   {
+    period: "Sep 2026 – Present",
+    title: "Electrical Low Voltage Team Member",
+    place: "Formula SAE • Edmonton, AB",
+  },
+  {
     period: "Sep 2025 – Present",
     title: "Radio Frequency Team Member",
     place: "AlbertaSat",
