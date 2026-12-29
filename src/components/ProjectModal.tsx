@@ -6,6 +6,7 @@ import { GithubIcon } from "./icons";
 import { cn } from "../lib/utils";
 
 function CaseStudyBlock({ label, text }: { label: string; text: string }) {
+  if (!text) return null;
   return (
     <div>
       <h4 className="text-mono text-xs uppercase tracking-wider text-accent">{label}</h4>
@@ -123,7 +124,7 @@ export function ProjectModal({
 
         <div className="grid gap-8 p-6 sm:p-8 md:grid-cols-[1fr_220px]">
           <div className="space-y-7 md:order-1">
-            <CaseStudyBlock label="Problem" text={project.problem} />
+            <CaseStudyBlock label="Overview" text={project.problem} />
             <CaseStudyBlock label="Approach" text={project.approach} />
             <CaseStudyBlock label="Implementation" text={project.implementation} />
             <ListBlock label="Engineering Decisions" items={project.engineering} />
@@ -140,7 +141,7 @@ export function ProjectModal({
               </div>
             )}
 
-            <ListBlock label="Results" items={project.results} />
+            <ListBlock label="Key Facts" items={project.results} />
             <ListBlock label="What I Learned" items={project.learned} />
             <ListBlock label="Known Limitations" items={project.limitations ?? []} />
           </div>

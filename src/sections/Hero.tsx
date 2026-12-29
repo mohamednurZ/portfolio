@@ -14,14 +14,7 @@ export function Hero() {
       <CircuitBackground />
 
       <Container className="relative">
-        <div className="flex items-center gap-2 text-mono text-xs text-signal">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-blink rounded-full bg-signal" />
-          </span>
-          OPEN TO WINTER 2027 INTERNSHIPS
-        </div>
-
-        <h1 className="mt-6 max-w-3xl text-4xl font-bold leading-[1.1] text-text sm:text-6xl">
+        <h1 className="max-w-3xl text-4xl font-bold leading-[1.1] text-text sm:text-6xl">
           {site.name}
         </h1>
 
@@ -31,10 +24,6 @@ export function Hero() {
 
         <p className="mt-6 max-w-xl text-base leading-relaxed text-text-muted sm:text-lg">
           {site.intro}
-        </p>
-
-        <p className="mt-3 max-w-xl text-base leading-relaxed text-text-muted sm:text-lg">
-          {site.lookingFor}
         </p>
 
         <div className="mt-9 flex flex-wrap gap-3">

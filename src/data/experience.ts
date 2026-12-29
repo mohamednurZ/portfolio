@@ -25,7 +25,7 @@ export const timeline: TimelineEntry[] = [
     title: "B.Sc. Electrical Engineering (Co-op)",
     place: "University of Alberta",
     detail:
-      "4 of 8 academic terms complete. Available for an 8-month co-op work term starting January 2027.",
+      "4 of 8 academic terms complete.",
   },
 ];
 

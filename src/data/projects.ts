@@ -28,6 +28,11 @@ import connect4FinalBoard from "../assets/projects/connect4-final-board.jpg";
 import connect4Breadboard from "../assets/projects/connect4-breadboard.jpg";
 import connect4Ws2812Timing from "../assets/projects/connect4-ws2812-timing.png";
 import connect4LcdSpi from "../assets/projects/connect4-lcd-spi-capture.png";
+import ampBreadboard from "../assets/projects/amp2-breadboard.png";
+import ampLtspice from "../assets/projects/amp2-ltspice-full.png";
+import ampGainScope from "../assets/projects/amp2-gain-scope.png";
+import ampTransferScope from "../assets/projects/amp2-transfer-scope.png";
+import ampSwingScope from "../assets/projects/amp2-swing-scope.png";
 import maverickPcb2d from "../assets/projects/maverick-pcb-2d.png";
 import maverickPcb3d from "../assets/projects/maverick-pcb-3d.png";
 
@@ -84,44 +89,27 @@ export const projects: Project[] = [
     tagline: "Custom ISA · SystemVerilog · FPGA",
     status: "featured",
     oneLiner:
-      "A single-cycle, 16-bit CPU with a custom instruction set and a two-pass Python assembler, built module-by-module in SystemVerilog and synthesized onto real FPGA hardware.",
+      "A single-cycle 16-bit CPU with a custom instruction set and a Python assembler, written in SystemVerilog and running on a Zybo Z7-10 FPGA.",
     role: "Primary designer: ISA, RTL, and the Python assembler; collaborated with a project partner on board-level constraints and FPGA bring-up",
 
     problem:
-      "Wanted to understand computer architecture from the inside rather than just programming against it: how a fetched instruction actually becomes a register write, an ALU operation, or a byte on a UART line, cycle by cycle.",
+      "Built to understand computer architecture from the inside. The instruction set was kept small so the single-cycle datapath could be verified module by module, then synthesized onto an FPGA with UART output read on a PC terminal. Pipelining, interrupts, and a flags register were left out on purpose.",
 
-    approach:
-      "Designed a small, fully custom, load/store instruction set (T16) before writing any RTL: 16 instructions across five encoding formats (R/I/L/B/J), 8 general-purpose registers with R0 hardwired to zero, no architectural flags register (branches compare two registers directly), and a Harvard memory model with separate instruction/data memory. Every decision in the ISA spec was made to keep a single-cycle datapath fully verifiable rather than to maximize feature breadth. Pipelining, interrupts, and a flags register were deliberately scoped out. A companion two-pass Python assembler translates T16 assembly mnemonics into 16-bit machine code, so test programs are written in assembly rather than hand-encoded hex.",
-
-    implementation:
-      "Implemented as 9 SystemVerilog hardware modules forming the full single-cycle datapath, built on short-lived feature branches (ALU and register file first, top-level integration last) and merged into main only after each module's own testbench passed. Final integration in cpu_top.sv wires together the program counter, instruction memory, instruction decoder, control unit, register file, ALU, memory decoder + data memory, and a UART transmitter, with fetch through write-back completing in a single clock period. Board-level constraints, timing, and pin-mapping for FPGA deployment were reviewed and debugged jointly with a project partner.",
-
-    engineering: [
-      "No flags register: conditional branches (BEQ/BNE) compare two registers directly, removing an entire class of control-path hazards a status register would introduce.",
-      "Word-addressed memory instead of byte-addressed, eliminating alignment logic entirely, a deliberate simplification given the instruction and data widths involved.",
-      "Memory-mapped UART: a store to address 0xFFF is intercepted by mem_decoder.sv before it reaches data memory and routed to a UART transmitter instead, giving the CPU a real, observable output channel with zero dedicated I/O opcodes.",
-      "Register-file read-port reuse: SW's \"Rd\" field actually names a source register (the value being stored), not a destination. Since the register file only exposes two read ports, mem_write being asserted reroutes that field into the second read port instead of Rs2, documented explicitly in cpu_top.sv rather than left implicit.",
-      "Every internal signal in cpu_top.sv is declared before any submodule instantiation references it, avoiding a real Vivado footgun: its single-pass compiler will silently create an implicit, possibly wrongly-sized wire the first time a signal is used ahead of its declaration.",
-      "Two-pass assembler design: the first pass walks the source to resolve label addresses, so the second pass can emit machine code for forward branches and jumps that reference labels not yet seen at that point in the file.",
-    ],
+    approach: "",
+    implementation: "",
+    engineering: [],
 
     results: [
-      "Verified full CPU functionality by executing a 12-instruction Fibonacci-sequence program: all 8 computed values and final register states matched a hand-traced expected execution with zero errors.",
-      "Synthesized and deployed the complete processor onto a Xilinx Zynq-7000 FPGA (Zybo Z7-10), with UART output observed on a PC terminal through an external FTDI USB-to-serial adapter wired to a Pmod pin.",
-      "Per-module testbenches for the ALU, register file, and instruction decoder each print PASS/FAIL per check plus a final summary line; all pass ahead of top-level integration.",
+      "16 instructions in 5 formats (R/I/L/B/J); 8 registers with R0 hardwired to 0; no flags register, branches compare two registers directly.",
+      "9 SystemVerilog modules; Harvard memory of 4096 × 16-bit words, word-addressed.",
+      "UART transmitter memory-mapped at address 0xFFF, so output needs no dedicated I/O opcodes.",
+      "12-instruction Fibonacci program: all 8 computed values and final register states matched the hand trace, 0 errors.",
+      "Runs at 125 MHz on a Zynq-7000 (xc7z010) using 0.1% of the logic.",
+      "Per-module testbenches for the ALU, register file, and decoder all pass before top-level integration.",
+      "Known limit: no UART busy feedback, so back-to-back UART writes can drop data.",
     ],
 
-    learned: [
-      "How one ISA decision (dropping the flags register) propagates all the way down into hazard-free control logic: the right architectural constraint removes entire categories of bugs before any RTL is written.",
-      "The payoff of testbenching modules in isolation before integration: bugs in the decoder or register file surfaced and were fixed long before they could hide inside full-CPU behavior.",
-      "A concrete Vivado synthesis quirk (implicit wire creation from use-before-declare) that isn't obvious from the language spec alone and only shows up by actually synthesizing for hardware.",
-      "What it takes to coordinate on shared hardware constraints (timing, pin-mapping) with a partner instead of working solo, where a decision on one side of the design has to stay compatible with the other.",
-    ],
-
-    limitations: [
-      "Single-cycle only: no pipelining, interrupts, or exceptions.",
-      "mem_decoder.sv doesn't feed a UART-busy signal back to the CPU, so a program issuing a second UART write before the first byte finishes transmitting may drop data.",
-    ],
+    learned: [],
 
     hardware: [
       "Digilent Zybo Z7-10 (Xilinx Zynq-7000, xc7z010clg400-1)",
@@ -188,34 +176,26 @@ assign regfile_rs2_addr = use_branch_regs ? b_rs2 : (mem_write ? rd : rs2);`,
     tagline: "Altium Designer · STM32F4 · IMU / Baro / Mag sensor stack",
     status: "featured",
     oneLiner:
-      "A custom drone flight-controller PCB built around an STM32F405 with a full IMU/barometer/magnetometer sensor stack, plus a Python complementary-filter algorithm for real-time flight stabilization.",
+      "A drone flight-controller PCB around an STM32F405 with IMU, barometer, and magnetometer, plus a Python complementary filter for pitch and roll.",
     role: "Sole designer: schematic capture, component selection, and PCB layout in Altium Designer; also built the accompanying flight-stabilization algorithm in Python",
 
     problem:
-      "Personal project motivated by an interest in FPV drones: wanted a flight-controller board built and understood from schematic to layout, rather than bought off the shelf, along with the sensor-fusion software that turns raw IMU data into a usable orientation estimate.",
+      "Personal project to take a flight controller from schematic to layout instead of buying one. Schematic and PCB layout are complete in Altium Designer; the board has not been fabricated. The orientation filter runs in Python on BMI088 data.",
 
-    approach:
-      "Built the sensor and I/O stack around an STM32F405RGT6 (64-pin LQFP, Arm Cortex-M4, 168 MHz): a Bosch BMI088 6-axis IMU (separate accelerometer and gyroscope dies) for attitude sensing, a BMP388 barometer for altitude, and a magnetometer for heading reference, the standard sensor combination for flight-controller attitude/position estimation. USB connectivity runs through a CH340N USB-to-serial bridge with USBLC6-2SC6 ESD protection on the data lines, an external Winbond W25N01G NAND flash chip is wired in for onboard data logging, EEPROM handles smaller persistent storage, SBUS input connects an RC receiver, and a PWM motor driver stage drives ESCs/servos.",
-
-    implementation:
-      "Schematic captured across three sheets in Altium Designer (MCU + power, sensor stack, and PWM/IO). The layout places 86 components across 47 unique BOM line items, including 14 custom PCB footprints (5 built to IPC standard) drawn from datasheets for parts with no match in the stock component library. PWM output headers expose multiple channels for motor/servo control, and dedicated BOOT0/BOOT1 pins plus a reset button are broken out for bootloader access during bring-up.",
-
-    engineering: [
-      "Chose the BMI088 over a combined 6-axis IMU part specifically for its separate accelerometer and gyroscope dies, a common flight-controller design choice to reduce gyro noise coupling from the accelerometer.",
-      "Added dedicated ESD protection (USBLC6-2SC6) on the USB data lines rather than relying on the MCU's built-in tolerance, standard practice for a board with an exposed USB connector.",
-      "Included external NAND flash (W25N01G) for onboard logging rather than depending solely on a USB/telemetry link to capture data.",
-      "Built 14 custom footprints to IPC standard for parts missing from the stock library rather than approximating with the closest existing part, then ran a full Design Rule Check to catch clearance and routing errors before considering the layout fab-ready.",
-      "[ADD: power-budget, decoupling, or grounding/layer-stack decisions worth calling out once layout is finalized.]",
-    ],
+    approach: "",
+    implementation: "",
+    engineering: [],
 
     results: [
-      "Design Rule Check across 13 constraint categories completed on the full 86-component layout with 0 short-circuit violations and 100% net routing completion (0 unrouted nets).",
-      "Built and validated a real-time flight-stabilization algorithm in Python: a complementary filter (98%/2% weighting) fusing BMI088 accelerometer and gyroscope data to estimate pitch/roll orientation at a 50 Hz loop rate.",
+      "STM32F405RGT6 (Cortex-M4, 168 MHz) with Bosch BMI088 IMU, BMP388 barometer, and a magnetometer.",
+      "3 schematic sheets; 86 components across 47 unique BOM line items.",
+      "14 custom footprints drawn from datasheets, 5 of them to IPC standard.",
+      "Design Rule Check across 13 constraint categories: 0 short-circuit violations, 100% net routing, 0 unrouted nets.",
+      "Complementary filter weighted 98% gyro / 2% accelerometer at a 50 Hz loop rate.",
+      "Winbond W25N01G NAND flash for logging, CH340N USB bridge with USBLC6-2SC6 ESD protection, SBUS receiver input, PWM motor outputs.",
     ],
 
-    learned: [
-      "How much of PCB layout correctness depends on verification done by hand: building 14 custom footprints from datasheets and running a full DRC surfaced issues a stock-library shortcut would have hidden until fabrication.",
-    ],
+    learned: [],
 
     hardware: [
       "STM32F405RGT6 (Arm Cortex-M4, 64-pin LQFP, 168 MHz)",
@@ -292,45 +272,28 @@ assign regfile_rs2_addr = use_branch_regs ? b_rs2 : (mem_write ? rd : rs2);`,
     tagline: "ATmega328P · WS2812 LED board · Logic-analyzer verified",
     status: "featured",
     oneLiner:
-      "A two-player Connect Four game on a bare ATmega328P: a 48-pixel WS2812 LED board, Nokia 5110 LCD, joystick, buzzer, and a 60-second turn clock, with timing and current measured on the bench.",
-    role: "Four-person team project for ECE 312 (University of Alberta): hardware design, firmware, and bench verification",
+      "A two-player Connect Four game on a bare ATmega328P with a 48-pixel WS2812 LED board, Nokia 5110 LCD, joystick, buzzer, and 60-second turn clock.",
+    role: "Four-person team project: hardware design, firmware, and bench verification",
 
     problem:
-      "Build a complete, responsive two-player game on an 8-bit microcontroller where the turn timer, the LCD's SPI link, and the LED data signal all depend on one exact clock, while a 700 mA breadboard supply could not power 48 LEDs at full brightness (2.88 A worst case) and the 3.3 V LCD could not be driven directly by a 5 V microcontroller.",
+      "Four-person team project. The turn timer, LCD SPI link, and LED data signal all derive from one 14.7456 MHz crystal, so the system runs at 5 V with a level shifter for the 3.3 V LCD. Hardware was brought up one block at a time and verified with a logic analyzer and oscilloscope.",
 
-    approach:
-      "Chose a 14.7456 MHz crystal over the internal RC oscillator so the 1 ms tick, SPI clock, and WS2812 pulse widths are all derived from one stable source. That frequency exceeds the ATmega328P's 13.3 MHz limit at 3.3 V, so the system runs at 5 V with a 4-channel level shifter for the 3.3 V LCD. LED brightness is capped at 32/255 in firmware to stay inside the supply budget. Hardware was brought up one block at a time (LCD, joystick ADC, single LED stick, then everything together) so each fault traced to the last part added.",
-
-    implementation:
-      "Six daisy-chained 8-LED sticks form a 6-column by 7-row board (the top LED of each stick is the blinking cursor). Timer0 in CTC mode provides a 1 ms tick for the 60 s turn clock, cursor blink, and joystick repeat timing; Timer2 drives the buzzer so Timer0 stays dedicated to timekeeping. The firmware is a three-state machine (title, playing, result) with win detection across rows, columns, and both diagonals plus draw detection. LEDs are refreshed only when the board changes, because a full 48-pixel frame blocks interrupts for about 1.44 ms.",
-
-    engineering: [
-      "Crystal load capacitors: 18 pF load with an estimated 5 pF of stray capacitance gives an ideal 26 pF per capacitor; with 22 pF on hand, the load is 2 pF under spec, a shift of only a few parts per million.",
-      "ADC joystick design: 10-bit ADC at a 128 prescaler (115.2 kHz, inside the 50 to 200 kHz accuracy window), and a 150-count dead zone that is 75 times larger than the ATmega328P's ±2 LSB absolute accuracy, so noise can never move the cursor.",
-      "Hold-to-repeat cursor: one step immediately, a second after 400 ms, then every 200 ms, so a tap moves exactly one column and the full board is crossed in about one second.",
-      "Non-blocking buzzer: each sound is a note table in program memory advanced by buzzer_update() once per loop, so melodies never stall the game.",
-      "Overflow-safe timing: all timers store a start time and compare against a 32-bit millis() read inside an atomic block, so unsigned subtraction stays correct across the 49.7-day counter wrap.",
-      "Imported-driver fixes: remapped the GLCD pins to the ATmega328P's hardware SPI, moved the WS2812 data pin to PD5, removed a stray sei() from the LED library so interrupts return in the caller's state, and swapped the joystick ADC channels to match the schematic.",
-    ],
+    approach: "",
+    implementation: "",
+    engineering: [],
 
     results: [
-      "WS2812 bit timing captured on a Digilent Analog Discovery 2: 0 bits high for 0.30 to 0.35 µs and 1 bits for 0.85 to 0.89 µs, with a 1.29 µs bit period, all inside the datasheet limits (0.25 to 0.55 µs, 0.65 to 0.95 µs, 1.25 ± 0.6 µs). Decoded colour bytes (G 0x10, R 0x20, B 0x00) matched the firmware's yellow.",
-      "LCD SPI link decoded in WaveForms: the measured SPI clock was about 3.6 MHz against an expected 3.69 MHz (14.7456 MHz ÷ 4), under the PCD8544's 4 MHz limit. Power-up commands 21 12 D0 20 0C and the pixel bytes for \"CONNECT 4\" matched the firmware's font table.",
-      "Measured LED current stayed at 0.05 A (title screen), 0.10 A (about 20 pieces), and 0.17 A (full board), against a 2.88 A theoretical full-white load. Total system draw was 0.15 to 0.3 A at 5 V, inside the module's 700 mA limit.",
-      "Buzzer output measured 1,046.502 Hz against a 1,046.502 Hz (C6) target on the oscilloscope.",
-      "Joystick rested at ADC X = 505, Y = 529 against the expected 512, inside the dead zone. All integrated tests passed (four in a row in every direction, full column, turn timeout, draw), meeting all six project requirements.",
+      "WS2812 timing measured: 0 bit high 0.30 to 0.35 µs, 1 bit high 0.85 to 0.89 µs, 1.29 µs period, all inside datasheet limits.",
+      "LCD SPI clock about 3.6 MHz measured (3.69 MHz expected), under the PCD8544's 4 MHz limit.",
+      "LED current measured at 0.05 A (title), 0.10 A (about 20 pieces), 0.17 A (full board) against a 2.88 A full-white worst case; brightness capped at 32/255.",
+      "Total draw 0.15 to 0.3 A at 5 V, inside the 700 mA supply limit.",
+      "Buzzer measured 1,046.502 Hz against a 1,046.502 Hz (C6) target.",
+      "Joystick rests at ADC X = 505, Y = 529 (center 512), inside a ±150 count dead zone.",
+      "14.7456 MHz exceeds the ATmega328P's 13.3 MHz limit at 3.3 V, hence the 5 V supply.",
+      "All six project requirements met: four in a row in every direction, full column, turn timeout, and draw all tested.",
     ],
 
-    learned: [
-      "Clock choice is a system-level decision: the crystal, the 5 V supply, the level shifter, and the LED timing all followed from one frequency requirement.",
-      "Building and testing one block at a time found the pin mismatches in imported libraries and the 5 V to 3.3 V interface problem before any game logic existed.",
-      "Instrument measurements can disagree with tool output: the WaveForms SPI decoder mislabelled a few bytes, and reading the data line by hand at the clock edges confirmed the LCD received the correct values.",
-    ],
-
-    limitations: [
-      "Brightness is capped at 12.5% because of the small supply margin, so the LEDs can look dim in a bright room.",
-      "A game cannot be abandoned except by finishing it or cycling power, and the breadboard build is fragile.",
-    ],
+    learned: [],
 
     hardware: [
       "ATmega328P at 14.7456 MHz (external crystal)",
@@ -411,6 +374,92 @@ uint32_t millis(void)
     return t;
 }`,
     },
+  },
+
+  {
+    slug: "bjt-audio-amplifier",
+    name: "Two-Stage BJT Audio Amplifier",
+    tagline: "2N4401 · LTspice · Theory vs. simulation vs. bench",
+    status: "featured",
+    oneLiner:
+      "A two-stage BJT audio amplifier (emitter follower into common emitter): hand-designed, simulated in LTspice, built on a breadboard, and measured.",
+    role: "Two-person lab project: hand design, LTspice simulation, breadboard build, bench measurement, and error analysis",
+
+    problem:
+      "Lab project for two people, targeting 7 ± 0.5 V/V gain at 1 kHz, input resistance above 10 kΩ, and more than 10 Vpp output from a 20 V supply into a 1.2 kΩ load. Two of three specs were met. The gain missed, and the cause was analyzed but not isolated.",
+
+    approach: "",
+    implementation: "",
+    engineering: [],
+
+    results: [
+      "Input resistance 15.3 kΩ measured (16.99 kΩ calculated, 16.69 kΩ simulated). Spec met.",
+      "Maximum undistorted output 12.1 Vpp; clipping began at 12.7 Vpp. Spec met.",
+      "Loaded gain 5.89 V/V measured against 6.96 calculated and 6.90 simulated, 15% below simulation. Spec not met.",
+      "Bench DC bias within 0.6% of simulation (common-emitter VC 8.022 V measured, 8.026 V simulated).",
+      "Gain shortfall points to about 20 Ω of extra emitter-path resistance; ±5% resistor tolerance only spans 6.31 to 7.68 V/V.",
+      "Output resistance 1.16 kΩ measured (1.194 kΩ simulated).",
+      "−3 dB points at 69.9 Hz and 8.71 MHz measured, against 11.51 Hz and 33.47 MHz simulated.",
+      "Proposed fix, not built: lower RE from 82 Ω to about 62 Ω.",
+    ],
+
+    learned: [],
+
+    hardware: [
+      "2 × 2N4401 NPN BJTs",
+      "GW Instek GPS-3303 bench supply (20 V)",
+      "Keysight EDUX1052G oscilloscope with built-in function generator (50 Ω)",
+      "Wavetek BDM40 DMM and a resistor substitution box",
+      "1200:8 Ω transformer and 8 Ω speaker",
+    ],
+    software: ["LTspice (DC, transient, and AC measurements)"],
+    concepts: [
+      "BJT biasing and Q-point design",
+      "Emitter follower and common-emitter stages",
+      "Input and output resistance, loading",
+      "Impedance matching with a transformer",
+      "Maximum undistorted swing",
+      "Frequency response and −3 dB cutoffs",
+      "Theory vs. simulation vs. measurement error analysis",
+    ],
+
+    specs: [
+      { label: "Supply", value: "20 V" },
+      { label: "Gain @ 1 kHz", value: "5.89 V/V measured (target 7 ± 0.5, not met)" },
+      { label: "Input resistance", value: "15.3 kΩ measured (target > 10 kΩ, met)" },
+      { label: "Output swing", value: "12.1 Vpp without visible clipping (target > 10 Vpp, met)" },
+      { label: "Output resistance", value: "1.16 kΩ measured" },
+      { label: "Load", value: "1.2 kΩ (8 Ω speaker via 1200:8 Ω transformer)" },
+      { label: "Simulated gain", value: "6.90 V/V (LTspice)" },
+    ],
+
+    images: [
+      {
+        src: ampBreadboard,
+        alt: "Annotated breadboard layout of the two-stage amplifier: emitter follower, common-emitter stage, interstage coupling, impedance-matching transformer, and 8 ohm speaker.",
+        caption: "Amplifier on a single breadboard in the speaker-load configuration.",
+      },
+      {
+        src: ampLtspice,
+        alt: "LTspice schematic of the complete two-stage amplifier with a 1.2 kilohm dummy load.",
+        caption: "LTspice schematic of the complete amplifier with the 1.2 kΩ dummy load.",
+      },
+      {
+        src: ampGainScope,
+        alt: "Oscilloscope capture of the combined amplifier at 1 kilohertz: 560 millivolts peak-to-peak in, 3.30 volts peak-to-peak out.",
+        caption: "Combined gain at 1 kHz: 560 mVpp in, 3.30 Vpp out, a loaded gain of 5.89 V/V.",
+      },
+      {
+        src: ampTransferScope,
+        alt: "Oscilloscope XY-mode dynamic transfer characteristic of the combined amplifier with cursors reading a slope of 6.32.",
+        caption: "Dynamic transfer characteristic (XY mode): cursor slope of 6.32 V/V.",
+      },
+      {
+        src: ampSwingScope,
+        alt: "Oscilloscope capture of the largest undistorted output of the combined amplifier, 12.1 volts peak-to-peak.",
+        caption: "Largest undistorted output: 12.1 Vpp for a 2.01 Vpp input, no visible flattening.",
+      },
+    ],
   },
 
   {
