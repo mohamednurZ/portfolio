@@ -48,6 +48,22 @@
   to { stroke-dashoffset: -1000; }
 }
 
+/* Light theme: swaps the same tokens. Dark is the default. */
+:root[data-theme="light"] {
+  --color-bg: #f6f4ef;
+  --color-bg-raised: #ffffff;
+  --color-bg-panel: #efece5;
+  --color-border: #e1ddd3;
+  --color-border-strong: #c9c4b8;
+  --color-text: #16161a;
+  --color-text-muted: #55534d;
+  --color-text-dim: #8a877e;
+  --color-accent: #b4570e;
+  --color-accent-soft: #b4570e33;
+  --color-accent-strong: #8f420a;
+  color-scheme: light;
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

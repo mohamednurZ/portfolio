@@ -1,30 +1,16 @@
+import { lazy, Suspense } from "react";
 import { ArrowDown } from "lucide-react";
 import { Container } from "../components/ui/Container";
 import { GithubIcon, LinkedinIcon } from "../components/icons";
 import { site } from "../data/site";
 
-function Wave() {
-  // Two periods of a sine drawn as a scope trace; the track scrolls by one period.
-  const d = "M0 60 C 75 0, 125 0, 200 60 S 325 120, 400 60 S 525 0, 600 60 S 725 120, 800 60";
-  return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 overflow-hidden opacity-60 mask-fade-x" aria-hidden="true">
-      <svg className="animate-wave h-full w-[200%]" viewBox="0 0 1600 120" preserveAspectRatio="none">
-        <g fill="none" stroke="var(--color-accent)" strokeWidth="1.5">
-          <path d={d} />
-          <path d={d} transform="translate(800 0)" />
-        </g>
-        <g stroke="var(--color-border-strong)" strokeWidth="1">
-          <line x1="0" y1="60" x2="1600" y2="60" strokeDasharray="2 8" />
-        </g>
-      </svg>
-    </div>
-  );
-}
+const BoardScene = lazy(() => import("../components/BoardScene").then((m) => ({ default: m.BoardScene })));
 
 export function Hero() {
   return (
     <section id="top" className="relative overflow-hidden border-b border-border">
-      <Container className="relative pb-44 pt-20 sm:pt-32">
+      <Container className="relative grid items-center gap-10 pb-16 pt-16 sm:pt-24 lg:grid-cols-[1.05fr_1fr] lg:pb-24">
+        <div>
         <p className="text-mono text-xs uppercase tracking-[0.2em] text-accent">
           Electrical Engineering • Hardware • Embedded
         </p>
@@ -83,8 +69,14 @@ export function Hero() {
             <dd className="mt-1 text-text">{site.gradYear}</dd>
           </div>
         </dl>
+        </div>
+        <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-border bg-bg-raised/60 lg:aspect-[4/5]">
+          <div className="pointer-events-none absolute inset-0 bg-grid-fine opacity-40" aria-hidden="true" />
+          <Suspense fallback={null}>
+            <BoardScene />
+          </Suspense>
+        </div>
       </Container>
-      <Wave />
     </section>
   );
 }
