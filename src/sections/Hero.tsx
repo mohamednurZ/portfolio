@@ -26,7 +26,7 @@ export function Hero() {
             href="#work"
             className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition-colors hover:bg-accent-strong"
           >
-            See my work <ArrowDown size={15} />
+            See my projects <ArrowDown size={15} />
           </a>
           <a
             href="#contact"

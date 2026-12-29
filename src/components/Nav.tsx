@@ -4,7 +4,7 @@ import { Container } from "./ui/Container";
 import { site } from "../data/site";
 
 const LINKS = [
-  { href: "#work", label: "Work" },
+  { href: "#work", label: "Projects" },
   { href: "#experience", label: "Experience" },
   { href: "#about", label: "About" },
   { href: "#contact", label: "Contact" },
