@@ -14,7 +14,7 @@ export const timeline: TimelineEntry[] = [
     place: "Formula SAE • Edmonton, AB",
   },
   {
-    period: "Sep 2025 – Present",
+    period: "Sep 2025 – Sep 2026",
     title: "Radio Frequency Team Member",
     place: "AlbertaSat",
   },

@@ -75,7 +75,7 @@ export function Projects() {
     <section id="work" className="scroll-mt-14 border-b border-border py-20 sm:py-28">
       <Container>
         <h2 className="text-3xl font-semibold tracking-tight text-text sm:text-4xl">Projects</h2>
-        <p className="mt-3 max-w-xl text-text-muted">Hardware and firmware, with measured numbers.</p>
+        <p className="mt-3 max-w-xl text-text-muted">Electronics and hardware, with measured numbers.</p>
         <div className="mt-12">
           {shown.map((p, i) => (
             <Row key={p.slug} project={p} index={i} onOpen={setActive} />

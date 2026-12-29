@@ -9,7 +9,7 @@ const names = (title: string) =>
     .join(" • ") ?? "";
 
 const FACTS = [
-  { label: "Into", value: "CPU architecture, PCB design, embedded firmware, sensors and signal acquisition" },
+  { label: "Into", value: "CPU architecture, digital and ASIC design, PCB design, electronics, sensors and signal acquisition" },
   { label: "Hardware", value: names("Hardware & Lab") },
   { label: "Code", value: names("Embedded / Programming") },
   { label: "Tools", value: names("Engineering Tools") },
