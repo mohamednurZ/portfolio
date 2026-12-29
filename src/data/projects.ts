@@ -28,6 +28,10 @@ import connect4FinalBoard from "../assets/projects/connect4-final-board.jpg";
 import connect4Breadboard from "../assets/projects/connect4-breadboard.jpg";
 import connect4Ws2812Timing from "../assets/projects/connect4-ws2812-timing.png";
 import connect4LcdSpi from "../assets/projects/connect4-lcd-spi-capture.png";
+import gcBreadboard from "../assets/projects/gamectl-breadboard.jpg";
+import gcState from "../assets/projects/gamectl-state-diagram.png";
+import gcSchematic from "../assets/projects/gamectl-schematic.png";
+import gcUart from "../assets/projects/gamectl-uart-byte.png";
 import ampBreadboard from "../assets/projects/amp2-breadboard.png";
 import ampLtspice from "../assets/projects/amp2-ltspice-full.png";
 import ampGainScope from "../assets/projects/amp2-gain-scope.png";
@@ -372,6 +376,106 @@ uint32_t millis(void)
     uint32_t t;
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { t = ms_count; }
     return t;
+}`,
+    },
+  },
+
+  {
+    slug: "game-controller-atmega328p",
+    name: "Serial Game Controller on an ATmega328P",
+    tagline: "ATmega328P · UART · 10-bit ADC · HD44780 LCD",
+    status: "featured",
+    oneLiner:
+      "A joystick, fire button, and 2×16 LCD game controller on a bare ATmega328P that plays a game server over UART at 115,200 baud.",
+    role: "Individual project: circuit design, firmware, and bench testing",
+
+    problem:
+      "Built a hand controller that waits for a key press, fetches the game name and player handle from a PC server, then loops: it sends joystick and fire-button state, asks for score and ammo, shows them on the LCD, and answers the server's S and A requests. The chip runs from a 14.7456 MHz crystal so the UART divides to exactly 115,200 baud. UART timing, joystick voltages, and LCD signals were all checked on a scope.",
+
+    approach: "",
+    implementation: "",
+    engineering: [],
+
+    results: [
+      "UART: UBRR = 7 at 14.7456 MHz gives exactly 115,200 baud, 0% error. Scope read a bit width of about 8.7 µs against 8.68 µs calculated and a frame of about 87 µs against 86.8 µs.",
+      "Clock: low fuse byte changed from 0x62 to 0xEF (external crystal, divide-by-8 off); high and extended fuses left at 0xD9 and 0xFF.",
+      "ADC: 115.2 kHz ADC clock (prescaler 128, inside the 50 to 200 kHz range); AVCC measured at 5.124 V, so one count is about 5.0 mV; ±3% dead zone is about 75 mV either side of center.",
+      "Joystick: rests at about 2.6 V and sends 0; full left reads 0 V and sends -100; full right reads 5.146 V and sends +100 (one push read +099).",
+      "Fire button: 5.016 V released, 0 V pressed; a 227.6 ms press captured. The internal pull-up means 0 counts as pressed.",
+      "Protocol: reply must be exactly 8 characters (S, 3 digits, A, 3 digits). Bad replies send X and leave stored score and ammo unchanged; input lines are cut at 19 characters.",
+      "LCD in 4-bit mode: RS-to-E setup about 2.1 to 2.3 µs against a 40 ns minimum, so timing has wide margin. Backlight 2.10 mA through a 1 kΩ resistor.",
+      "Bug fixed: LCD driver delays derive from F_CPU, so it had to be set to 14,745,600 to match the crystal.",
+      "Open issue: after a reset the bottom LCD row keeps old text until a full power cycle; the fix (clear row 2 at start-up) is identified but not applied.",
+      "Open issue: lab supply showed 0.20 A against about 12 mA expected from the known loads; cause not found. Crystal load (15 pF calculated against 18 pF specified) was calculated, not measured.",
+    ],
+
+    learned: [],
+
+    hardware: [
+      "ATmega328P at 14.7456 MHz (CTS ATS147B crystal, 22 pF load capacitors)",
+      "Two-axis analog joystick module and fire button",
+      "2×16 HD44780 character LCD with contrast potentiometer",
+      "FT232 USB-to-serial adapter",
+      "Microchip SNAP adapter (ISP programming)",
+      "Digilent Discovery 2 scope and logic analyzer",
+    ],
+    software: ["C (AVR-libc)", "KiCad (schematic)", "WaveForms", "PuTTY (server terminal)"],
+    concepts: [
+      "UART baud-rate calculation",
+      "AVR fuse and clock configuration",
+      "ADC conversion and dead-zone design",
+      "HD44780 4-bit interfacing and timing",
+      "State-machine firmware",
+      "Serial protocol parsing and validation",
+      "Scope-based verification",
+    ],
+
+    specs: [
+      { label: "MCU", value: "ATmega328P @ 14.7456 MHz, 5 V" },
+      { label: "Serial link", value: "115,200 baud, 8N1, 0% error" },
+      { label: "ADC", value: "10-bit, AVCC reference, 115.2 kHz clock" },
+      { label: "Joystick dead zone", value: "±3% (about 15 counts)" },
+      { label: "Display", value: "2×16 LCD, 4-bit mode" },
+      { label: "Control message", value: "C±xxx±yyyB (X, Y in percent, button)" },
+      { label: "Fuses", value: "Low 0xEF, high 0xD9, extended 0xFF" },
+    ],
+
+    images: [
+      {
+        src: gcBreadboard,
+        alt: "Game controller on a breadboard: ATmega328P, crystal, joystick, FT232 adapter, and an LCD showing a game name, handle, ammo, and score.",
+        caption: "The finished controller: LCD shows game name on top, handle, ammo, and score below.",
+      },
+      {
+        src: gcState,
+        alt: "State diagram: init, wait for key, get game, get handle, then a loop of send control, query status, show status, read command, and reply.",
+        caption: "Firmware state diagram: three startup states, then one repeating loop.",
+      },
+      {
+        src: gcSchematic,
+        alt: "KiCad schematic of the ATmega328P with crystal, LCD, joystick, fire button, reset pull-up, and programming header.",
+        caption: "KiCad schematic of the final circuit.",
+      },
+      {
+        src: gcUart,
+        alt: "Scope capture of one UART byte, 0x53 (S), with start and stop bits, one bit about 8.7 microseconds.",
+        caption: "One UART byte (0x53, S) at 20 µs/div: one bit is about 8.7 µs.",
+      },
+    ],
+
+    codeSnippet: {
+      lang: "c",
+      caption: "Joystick conversion: ADC count to -100..+100 percent, separate divisors per side, ±3% dead zone.",
+      code: `int16_t adc_to_percent(uint16_t adc)
+{
+    int16_t v = (int16_t)adc - ADC_CENTRE;   // -512..+511
+    int16_t pct;
+    if (v >= 0) pct = (int32_t)v * 100 / 511;
+    else        pct = (int32_t)v * 100 / 512;
+    if (pct > 100)  pct = 100;
+    if (pct < -100) pct = -100;
+    if (pct >= -DEAD_ZONE && pct <= DEAD_ZONE) pct = 0;
+    return pct;
 }`,
     },
   },
